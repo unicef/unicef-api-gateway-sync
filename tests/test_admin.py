@@ -11,7 +11,7 @@ class TestVisionAdmin(SimpleTestCase):
         self.request = MockRequest()
 
     def test_has_add_permission(self):
-        self.assertFalse(self.admin.has_add_permission(self.request))
+        assert not self.admin.has_add_permission(self.request)
 
 
 class MockRequest:

@@ -1,0 +1,19 @@
+# This is used by the action https://github.com/dorny/paths-filter
+dependencies: &dependencies
+  - 'pyproject.toml'
+  - 'uv.lock'
+
+python: &python
+  - added|modified: 'src/**'
+  - added|modified: 'tests/**'
+
+run_tests:
+  - *python
+  - *dependencies
+  - '.github/workflows/test.yml'
+  - '.github/file-filters.yml'
+
+lint:
+  -  *python
+  - 'pyproject.toml'
+  - '.github/file-filters.yml'

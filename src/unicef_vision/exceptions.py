@@ -1,2 +1,2 @@
-class VisionException(Exception):
-    """Vision Generic Exception"""
+class VisionException(Exception):  # noqa: N818
+    """Vision Generic Exception."""

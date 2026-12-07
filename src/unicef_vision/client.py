@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class VisionAPIClient:
-    """Client to Synchronize with Vision"""
+    """Client to Synchronize with Vision."""
 
     def __init__(self, username=None, password=None, base_url=settings.INSIGHT_URL):
         self.base_url = base_url
@@ -23,13 +23,16 @@ class VisionAPIClient:
             self.auth = HTTPDigestAuth(username, password)
 
     def build_path(self, path=None):
-        """Builds the full path to the service.
+        """Build the full path to the service.
+
         Args:
             path (string): The part of the path you want to append to the base url.
+
         Returns:
             A string containing the full path to the endpoint.
             e.g if the base_url was "http://woo.com" and the path was
             "databases" it would return "http://woo.com/databases/"
+
         """
         if path is None:
             return self.base_url
@@ -39,24 +42,22 @@ class VisionAPIClient:
         )
 
     def make_request(self, path):
-        response = requests.get(self.build_path(path), auth=getattr(self, "auth", ()), timeout=TIMEOUT)
-        return response
+        return requests.get(self.build_path(path), auth=getattr(self, "auth", ()), timeout=TIMEOUT)
 
     def call_command(self, command_type, **properties):
         payload = json.dumps({"type": command_type, "command": {"properties": properties}})
 
-        response = requests.post(
+        return requests.post(
             self.build_path("command"),
             headers={"cache-control": "application/json"},
             auth=getattr(self, "auth", ()),
             data=payload,
             timeout=TIMEOUT,
         )
-        return response
 
 
 def main():
-    """Main method for command line usage"""
+    """Run command line interface."""
     parser = argparse.ArgumentParser(description="INSIGHT API Python Client")
 
     parser.add_argument(
