@@ -6,6 +6,7 @@ requires = [
 
 [project]
 name = "unicef-api-gateway-sync"
+version = "0.8"
 description = ""
 readme = "README.rst"
 license = "Apache-2.0 OR MIT"
@@ -24,9 +25,6 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
-]
-dynamic = [
-  "version",
 ]
 dependencies = [
   "django",
@@ -53,7 +51,6 @@ build.targets.sdist.include = [
   "src/unicef_api_gateway_sync/**/*.*",
 ]
 build.targets.wheel.packages = [ "src/unicef_api_gateway_sync" ]
-version.path = "src/unicef_api_gateway_sync/__init__.py"
 
 [tool.uv]
 package = true

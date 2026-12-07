@@ -69,41 +69,19 @@ Coverage report is viewable in `build/coverage` directory, and can be generated 
 Links
 ~~~~~
 
-+--------------------+----------------+--------------+--------------------+
-| Stable             | |master-build| | |master-cov| |                    |
-+--------------------+----------------+--------------+--------------------+
-| Development        | |dev-build|    | |dev-cov|    |                    |
-+--------------------+----------------+--------------+--------------------+
-| Source Code        |https://github.com/unicef/unicef-api-gateway-sync             |
-+--------------------+----------------+-----------------------------------+
-| Issue tracker      |https://github.com/unicef/unicef-api-gateway-sync/issues      |
-+--------------------+----------------+-----------------------------------+
++--------------------+-----------------------------------------------------------------+
+| Stable             | |master-cov|                                                    |
++--------------------+-----------------------------------------------------------------+
+| Development        | |dev-cov|                                                       |
++--------------------+-----------------------------------------------------------------+
+| Source Code        | https://github.com/unicef/unicef-api-gateway-sync               |
++--------------------+-----------------------------------------------------------------+
+| Issue tracker      | https://github.com/unicef/unicef-api-gateway-sync/issues        |
++--------------------+-----------------------------------------------------------------+
 
-
-.. |master-build| image:: https://secure.travis-ci.org/unicef/unicef-api-gateway-sync.svg?branch=master
-                    :target: http://travis-ci.org/unicef/unicef-api-gateway-sync/
 
 .. |master-cov| image:: https://codecov.io/gh/unicef/unicef-api-gateway-sync/branch/master/graph/badge.svg
                     :target: https://codecov.io/gh/unicef/unicef-api-gateway-sync
 
-.. |dev-build| image:: https://secure.travis-ci.org/unicef/unicef-api-gateway-sync.svg?branch=develop
-                  :target: http://travis-ci.org/unicef/unicef-api-gateway-sync/
-
 .. |dev-cov| image:: https://codecov.io/gh/unicef/unicef-api-gateway-sync/branch/develop/graph/badge.svg
                     :target: https://codecov.io/gh/unicef/unicef-api-gateway-sync
-
-
-
-Compatibility Matrix
---------------------
-
-Stable
-~~~~~~
-
-.. image:: https://travis-matrix-badges.herokuapp.com/repos/unicef/unicef-api-gateway-sync/branches/master
-
-
-Develop
-~~~~~~~
-
-.. image:: https://travis-matrix-badges.herokuapp.com/repos/unicef/unicef-api-gateway-sync/branches/develop

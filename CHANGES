@@ -1,4 +1,4 @@
-Release 0.8
+Release 1.0
 ----------------
 * renamed distribution from unicef-vision to unicef-api-gateway-sync (breaking change)
 * renamed Python package from unicef_vision to unicef_api_gateway_sync
