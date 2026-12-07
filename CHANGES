@@ -1,3 +1,10 @@
+Release 0.7
+----------------
+* added support to python 3.11, 3.12
+* added support for django 4.2, 5.2, 6.1
+* amended _convert_records to handle single and multiple rows
+
+
 Release 0.6
 ----------------
 * added support for django 3.1

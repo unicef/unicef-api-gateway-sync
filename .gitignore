@@ -15,3 +15,7 @@ Pipfile
 Pipfile.lock
 .venv/
 .envrc
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+junit-*.xml
