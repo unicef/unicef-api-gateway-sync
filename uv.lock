@@ -672,7 +672,7 @@ wheels = [
 ]
 
 [[package]]
-name = "unicef-vision"
+name = "unicef-api-gateway-sync"
 source = { editable = "." }
 dependencies = [
     { name = "django" },

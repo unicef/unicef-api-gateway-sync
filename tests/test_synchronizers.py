@@ -6,16 +6,20 @@ from django.utils.timezone import now as django_now
 
 import mock
 
-from unicef_vision.exceptions import VisionException
-from unicef_vision.synchronizers import FileDataSynchronizer, MultiModelDataSynchronizer, VisionDataSynchronizer
-from unicef_vision.vision.models import VisionLog
+from unicef_api_gateway_sync.exceptions import ApiGatewayException
+from unicef_api_gateway_sync.synchronizers import (
+    FileDataSynchronizer,
+    MultiModelDataSynchronizer,
+    ApiGatewayDataSynchronizer,
+)
+from unicef_api_gateway_sync.log.models import ApiGatewayLog
 import pytest
 
-FAUX_INSIGHT_URL = "https://api.example.com/foo.svc/"
+FAUX_UNICEF_API_GATEWAY_URL = "https://api.example.com/foo.svc/"
 
 
-class _MySynchronizer(VisionDataSynchronizer):
-    """Bare bones synchronizer class. Exists because VisionDataSynchronizer is abstract; this is concrete but"""
+class _MySynchronizer(ApiGatewayDataSynchronizer):
+    """Bare bones synchronizer class. Exists because ApiGatewayDataSynchronizer is abstract; this is concrete but"""
 
     ENDPOINT = "GetSomeStuff_JSON"
 
@@ -26,15 +30,15 @@ class _MySynchronizer(VisionDataSynchronizer):
         pass
 
 
-class TestVisionDataSynchronizerInit(TestCase):
-    """Exercise initialization of VisionDataSynchronizer class"""
+class TestApiGatewayDataSynchronizerInit(TestCase):
+    """Exercise initialization of ApiGatewayDataSynchronizer class"""
 
     def setUp(self):
         self.synchronizer_class = _MySynchronizer
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can't create a synchronizer without specifying a business_area_code"""
-        with pytest.raises(VisionException) as context_manager:
+        with pytest.raises(ApiGatewayException) as context_manager:
             self.synchronizer_class()
 
         assert str(context_manager.value) == "business_area_code is required"
@@ -49,12 +53,12 @@ class TestVisionDataSynchronizerInit(TestCase):
 
         test_business_area_code = "ABC"
 
-        with pytest.raises(VisionException) as context_manager:
+        with pytest.raises(ApiGatewayException) as context_manager:
             _MyBadSynchronizer(business_area_code=test_business_area_code)
 
         assert str(context_manager.value) == "You must set the ENDPOINT name"
 
-    @mock.patch("unicef_vision.synchronizers.logger.info")
+    @mock.patch("unicef_api_gateway_sync.synchronizers.logger.info")
     def test_instantiation_positive(self, mock_logger_info):
         """Exercise successfully creating a synchronizer"""
         test_business_area_code = "ABC"
@@ -68,10 +72,10 @@ class TestVisionDataSynchronizerInit(TestCase):
         assert mock_logger_info.call_args_list[0][1] == {}
 
 
-class TestVisionDataSynchronizerSync(TestCase):
-    """Exercise the sync() method of VisionDataSynchronizer class"""
+class TestApiGatewayDataSynchronizerSync(TestCase):
+    """Exercise the sync() method of ApiGatewayDataSynchronizer class"""
 
-    def _assertVisionLogFundamentals(
+    def _assertApiGatewayLogFundamentals(
         self,
         total_records,
         total_processed,
@@ -79,10 +83,10 @@ class TestVisionDataSynchronizerSync(TestCase):
         exception_message="",
         successful=True,
     ):
-        """Assert common properties of the VisionLog record that should have been created during a test. Populate
-        the method parameters with what you expect to see in the VisionLog record.
+        """Assert common properties of the ApiGatewayLog record that should have been created during a test. Populate
+        the method parameters with what you expect to see in the ApiGatewayLog record.
         """
-        sync_logs = VisionLog.objects.all()
+        sync_logs = ApiGatewayLog.objects.all()
 
         assert len(sync_logs) == 1
 
@@ -106,31 +110,31 @@ class TestVisionDataSynchronizerSync(TestCase):
         assert delta.seconds < 5
 
     def setUp(self):
-        assert VisionLog.objects.all().count() == 0
+        assert ApiGatewayLog.objects.all().count() == 0
         self.test_business_area_code = "ABC"
         self.synchronizer_class = _MySynchronizer
 
-    @mock.patch("unicef_vision.synchronizers.logger.info")
+    @mock.patch("unicef_api_gateway_sync.synchronizers.logger.info")
     def test_sync_positive(self, mock_logger_info):
         """Test calling sync() for the mainstream case of success. Tests the following --
-        - A VisionLog instance is created and has the expected values
-        - # of records returned by vision can differ from the # returned by synchronizer._convert_records()
+        - A ApiGatewayLog instance is created and has the expected values
+        - # of records returned by api gateway can differ from the # returned by synchronizer._convert_records()
         - synchronizer._save_records() can return an int (instead of a dict)
-        - The int returned by synchronizer._save_records() is recorded properly in the VisionLog record
+        - The int returned by synchronizer._save_records() is recorded properly in the ApiGatewayLog record
         - logger.info() is called as expected
         - All calls to synchronizer methods have expected args
         """
         synchronizer = self.synchronizer_class(business_area_code=self.test_business_area_code)
 
         # These are the dummy records that vision will "return" via mock_loader.get()
-        vision_records = [42, 43, 44]
+        api_records = [42, 43, 44]
         # These are the dummy records that synchronizer._convert_records() will return. It's intentionally a different
-        # length than vision_records to test that these two sets of records are treated differently.
+        # length than api_records to test that these two sets of records are treated differently.
         converted_records = [42, 44]
 
         mock_loader = mock.Mock()
         mock_loader.url = "http://example.com"
-        mock_loader.get.return_value = vision_records
+        mock_loader.get.return_value = api_records
         MockLoaderClass = mock.Mock(return_value=mock_loader)
 
         synchronizer.LOADER_CLASS = MockLoaderClass
@@ -158,24 +162,24 @@ class TestVisionDataSynchronizerSync(TestCase):
         assert mock_loader.get.call_args[1] == {}
 
         assert mock_convert_records.call_count == 1
-        assert mock_convert_records.call_args[0] == (vision_records,)
+        assert mock_convert_records.call_args[0] == (api_records,)
         assert mock_convert_records.call_args[1] == {}
 
         assert mock_save_records.call_count == 1
         assert mock_save_records.call_args[0] == (converted_records,)
         assert mock_save_records.call_args[1] == {}
 
-        # The first two calls to logger.info()  are part of the instantiation of VisionDataLoader so I don't need to
+        # The first two calls to logger.info()  are part of the instantiation of ApiGatewayDataLoader so I don't need to
         # test them here.
         assert mock_logger_info.call_count == 3
-        expected_msg = "{} records returned from get".format(len(vision_records))
+        expected_msg = "{} records returned from get".format(len(api_records))
         assert mock_logger_info.call_args_list[1][0] == (expected_msg,)
         assert mock_logger_info.call_args_list[1][1] == {}
         expected_msg = "{} records returned from conversion".format(len(converted_records))
         assert mock_logger_info.call_args_list[2][0] == (expected_msg,)
         assert mock_logger_info.call_args_list[2][1] == {}
 
-        self._assertVisionLogFundamentals(len(converted_records), 99)
+        self._assertApiGatewayLogFundamentals(len(converted_records), 99)
 
     def test_sync_save_records_returns_dict(self):
         """Test calling sync() when _save_records() returns a dict. Tests that sync() provides default values
@@ -214,15 +218,15 @@ class TestVisionDataSynchronizerSync(TestCase):
         # Setup is done, now call sync().
         synchronizer.sync()
 
-        self._assertVisionLogFundamentals(len(records), 0)
+        self._assertApiGatewayLogFundamentals(len(records), 0)
 
         # Get rid of this log record to simplify the remainder of the test.
-        VisionLog.objects.all()[0].delete()
+        ApiGatewayLog.objects.all()[0].delete()
 
         # Call sync again.
         synchronizer.sync()
 
-        self._assertVisionLogFundamentals(200, 100, details="Hello world!")
+        self._assertApiGatewayLogFundamentals(200, 100, details="Hello world!")
 
     def test_sync_passes_loader_kwargs(self):
         """Test that LOADER_EXTRA_KWARGS on the synchronizer are passed to the loader."""
@@ -260,7 +264,7 @@ class TestVisionDataSynchronizerSync(TestCase):
             "POTRZEBIE": 2.2,
         }
 
-    @mock.patch("unicef_vision.synchronizers.logger.info")
+    @mock.patch("unicef_api_gateway_sync.synchronizers.logger.info")
     def test_sync_exception_handling(self, mock_logger_info):
         """Test sync() exception handling behavior."""
         synchronizer = self.synchronizer_class(business_area_code=self.test_business_area_code)
@@ -282,20 +286,20 @@ class TestVisionDataSynchronizerSync(TestCase):
         synchronizer._save_records = mock_save_records
 
         # Setup is done, now call sync().
-        with pytest.raises(VisionException):
+        with pytest.raises(ApiGatewayException):
             synchronizer.sync()
 
         assert mock_convert_records.call_count == 0
         assert mock_save_records.call_count == 0
 
-        # The first two calls to logger.info()  are part of the instantiation of VisionDataLoader so I don't need to
+        # The first two calls to logger.info()  are part of the instantiation of ApiGatewayDataLoader so I don't need to
         # test them here.
         assert mock_logger_info.call_count == 2
         expected_msg = "sync"
         assert mock_logger_info.call_args_list[1][0] == (expected_msg,)
         assert mock_logger_info.call_args_list[1][1] == {"exc_info": True}
 
-        self._assertVisionLogFundamentals(0, 0, exception_message="Wrong!", successful=False)
+        self._assertApiGatewayLogFundamentals(0, 0, exception_message="Wrong!", successful=False)
 
 
 class TestFileDataSynchronizer(TestCase):
@@ -310,7 +314,7 @@ class TestFileDataSynchronizer(TestCase):
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can't create a synchronizer without specifying a business_area_code"""
-        with pytest.raises(VisionException) as context_manager:
+        with pytest.raises(ApiGatewayException) as context_manager:
             self.synchronizer_class()
 
         assert str(context_manager.value) == "You need provide the path to the file"
@@ -319,12 +323,12 @@ class TestFileDataSynchronizer(TestCase):
         """Ensure I can't create a synchronizer without specifying a filename"""
         test_business_area_code = "ABC"
 
-        with pytest.raises(VisionException) as context_manager:
+        with pytest.raises(ApiGatewayException) as context_manager:
             self.synchronizer_class(business_area_code=test_business_area_code, filename=None)
 
         assert str(context_manager.value) == "You need provide the path to the file"
 
-    @mock.patch("unicef_vision.synchronizers.logger.info")
+    @mock.patch("unicef_api_gateway_sync.synchronizers.logger.info")
     def test_instantiation_positive(self, mock_logger_info):
         """Exercise successfully creating a synchronizer"""
         test_business_area_code = "ABC"
@@ -349,10 +353,10 @@ class TestMultiModelDataSynchronizer(TestCase):
 
     def test_convert_records(self):
         list_records = [1, 2, 3]
-        assert list_records == VisionDataSynchronizer._convert_records(self, list_records)
+        assert list_records == ApiGatewayDataSynchronizer._convert_records(self, list_records)
         list_records_str = {"ROWSET": {"ROW": [1, 2, 3]}}
-        assert list_records == VisionDataSynchronizer._convert_records(self, list_records_str)
-        self.assertListEqual([], VisionDataSynchronizer._convert_records(self, "abcde"))
+        assert list_records == ApiGatewayDataSynchronizer._convert_records(self, list_records_str)
+        self.assertListEqual([], ApiGatewayDataSynchronizer._convert_records(self, "abcde"))
 
     def _setup_sync(self):
         """set up syncronyzer class defaults and mappings"""
@@ -476,7 +480,7 @@ class TestMultiModelDataSynchronizer(TestCase):
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can't create a synchronizer without specifying a business_area_code"""
-        with pytest.raises(VisionException) as context_manager:
+        with pytest.raises(ApiGatewayException) as context_manager:
             self.synchronizer_class()
 
         assert str(context_manager.value) == "business_area_code is required"
@@ -490,7 +494,7 @@ class TestMultiModelDataSynchronizer(TestCase):
 
             ENDPOINT = None
 
-        with pytest.raises(VisionException) as context_manager:
+        with pytest.raises(ApiGatewayException) as context_manager:
             _MyBadSynchronizer(
                 business_area_code=test_business_area_code,
                 object_number=test_object_number,
@@ -498,7 +502,7 @@ class TestMultiModelDataSynchronizer(TestCase):
 
         assert str(context_manager.value) == "You must set the ENDPOINT name"
 
-    @mock.patch("unicef_vision.synchronizers.logger.info")
+    @mock.patch("unicef_api_gateway_sync.synchronizers.logger.info")
     def test_instantiation_positive_with_object_number(self, mock_logger_info):
         """Exercise successfully creating a synchronizer"""
         test_business_area_code = "ABC"

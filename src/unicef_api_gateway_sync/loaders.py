@@ -6,20 +6,20 @@ from django.conf import settings
 
 import requests
 
-from unicef_vision.exceptions import VisionException
-from unicef_vision.settings import TIMEOUT
-from unicef_vision.utils import base_headers
+from unicef_api_gateway_sync.exceptions import ApiGatewayException
+from unicef_api_gateway_sync.settings import TIMEOUT
+from unicef_api_gateway_sync.utils import base_headers
 
 logger = logging.getLogger(__name__)
 
-INSIGHT_NO_DATA_MESSAGE = "No Data Available"
+UNICEF_API_GATEWAY_NO_DATA_MESSAGE = "No Data Available"
 
 
-class VisionDataLoader:
+class ApiGatewayDataLoader:
     """Base class for Data Loading."""
 
     def __init__(self, endpoint, detail=None, **kwargs):
-        self.URL = kwargs.get("url", settings.INSIGHT_URL)
+        self.URL = kwargs.get("url", settings.UNICEF_API_GATEWAY_URL)
         self.set_headers(kwargs.get("headers", ()))
         querystring = urlencode(kwargs)
         self.set_url(endpoint, detail, querystring)
@@ -44,9 +44,9 @@ class VisionDataLoader:
         response = requests.get(self.url, headers=self.headers, timeout=TIMEOUT)
 
         if response.status_code != 200:
-            raise VisionException(f"Load data failed! Http code: {response.status_code}")
+            raise ApiGatewayException(f"Load data failed! Http code: {response.status_code}")
         json_response = response.json()
-        if json_response == INSIGHT_NO_DATA_MESSAGE:
+        if json_response == UNICEF_API_GATEWAY_NO_DATA_MESSAGE:
             return []
 
         return json_response

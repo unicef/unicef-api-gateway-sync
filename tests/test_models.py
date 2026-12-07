@@ -1,11 +1,11 @@
 from django.test import SimpleTestCase
 
-from unicef_vision.vision.models import VisionLog
+from unicef_api_gateway_sync.log.models import ApiGatewayLog
 
 
 class TestStrUnicode(SimpleTestCase):
     """Ensure calling str() on model instances returns the right text."""
 
-    def test_vision_sync_log(self):
-        instance = VisionLog()
+    def test_sync_log(self):
+        instance = ApiGatewayLog()
         assert str(instance).startswith("")

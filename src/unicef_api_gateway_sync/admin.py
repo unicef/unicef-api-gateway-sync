@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 
-class VisionLoggerAdmin(admin.ModelAdmin):
+class ApiGatewayLoggerAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 

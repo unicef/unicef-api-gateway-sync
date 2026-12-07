@@ -1,5 +1,5 @@
-UNICEF-Vision
-=============
+UNICEF-API-Gateway-Sync
+=======================
 
 
 Installation
@@ -7,19 +7,19 @@ Installation
 
 .. code-block:: bash
 
-    pip install unicef-vision
+    pip install unicef-api-gateway-sync
 
 
 Setup
 -----
 
-Add ``unicef_vision`` to ``INSTALLED_APPS`` in settings
+Add ``unicef_api_gateway_sync.log`` to ``INSTALLED_APPS`` in settings
 
 .. code-block:: bash
 
     INSTALLED_APPS = [
         ...
-        'unicef_vision',
+        'unicef_api_gateway_sync.log',
     ]
 
 
@@ -74,23 +74,23 @@ Links
 +--------------------+----------------+--------------+--------------------+
 | Development        | |dev-build|    | |dev-cov|    |                    |
 +--------------------+----------------+--------------+--------------------+
-| Source Code        |https://github.com/unicef/unicef-vision             |
+| Source Code        |https://github.com/unicef/unicef-api-gateway-sync             |
 +--------------------+----------------+-----------------------------------+
-| Issue tracker      |https://github.com/unicef/unicef-vision/issues      |
+| Issue tracker      |https://github.com/unicef/unicef-api-gateway-sync/issues      |
 +--------------------+----------------+-----------------------------------+
 
 
-.. |master-build| image:: https://secure.travis-ci.org/unicef/unicef-vision.svg?branch=master
-                    :target: http://travis-ci.org/unicef/unicef-vision/
+.. |master-build| image:: https://secure.travis-ci.org/unicef/unicef-api-gateway-sync.svg?branch=master
+                    :target: http://travis-ci.org/unicef/unicef-api-gateway-sync/
 
-.. |master-cov| image:: https://codecov.io/gh/unicef/unicef-vision/branch/master/graph/badge.svg
-                    :target: https://codecov.io/gh/unicef/unicef-vision
+.. |master-cov| image:: https://codecov.io/gh/unicef/unicef-api-gateway-sync/branch/master/graph/badge.svg
+                    :target: https://codecov.io/gh/unicef/unicef-api-gateway-sync
 
-.. |dev-build| image:: https://secure.travis-ci.org/unicef/unicef-vision.svg?branch=develop
-                  :target: http://travis-ci.org/unicef/unicef-vision/
+.. |dev-build| image:: https://secure.travis-ci.org/unicef/unicef-api-gateway-sync.svg?branch=develop
+                  :target: http://travis-ci.org/unicef/unicef-api-gateway-sync/
 
-.. |dev-cov| image:: https://codecov.io/gh/unicef/unicef-vision/branch/develop/graph/badge.svg
-                    :target: https://codecov.io/gh/unicef/unicef-vision
+.. |dev-cov| image:: https://codecov.io/gh/unicef/unicef-api-gateway-sync/branch/develop/graph/badge.svg
+                    :target: https://codecov.io/gh/unicef/unicef-api-gateway-sync
 
 
 
@@ -100,10 +100,10 @@ Compatibility Matrix
 Stable
 ~~~~~~
 
-.. image:: https://travis-matrix-badges.herokuapp.com/repos/unicef/unicef-vision/branches/master
+.. image:: https://travis-matrix-badges.herokuapp.com/repos/unicef/unicef-api-gateway-sync/branches/master
 
 
 Develop
 ~~~~~~~
 
-.. image:: https://travis-matrix-badges.herokuapp.com/repos/unicef/unicef-vision/branches/develop
+.. image:: https://travis-matrix-badges.herokuapp.com/repos/unicef/unicef-api-gateway-sync/branches/develop
