@@ -16,7 +16,7 @@ exclude tests
 prune .circleci
 prune tests
 
-recursive-include src/unicef_vision *.*
+recursive-include src/unicef_api_gateway_sync *.*
 recursive-include src/requirements *.pip
 recursive-exclude tests *
 recursive-include docs *

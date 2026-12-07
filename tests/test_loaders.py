@@ -6,19 +6,19 @@ from django.test import override_settings, TestCase
 
 import mock
 
-from unicef_vision.exceptions import VisionException
-from unicef_vision.loaders import FileDataLoader, INSIGHT_NO_DATA_MESSAGE, VisionDataLoader
-from unicef_vision.utils import base_headers
+from unicef_api_gateway_sync.exceptions import ApiGatewayException
+from unicef_api_gateway_sync.loaders import FileDataLoader, UNICEF_API_GATEWAY_NO_DATA_MESSAGE, ApiGatewayDataLoader
+from unicef_api_gateway_sync.utils import base_headers
 import pytest
 
-FAUX_INSIGHT_URL = "https://api.example.com/foo.svc/"
+FAUX_UNICEF_API_GATEWAY_URL = "https://api.example.com/foo.svc/"
 
 
-class TestVisionDataLoader(TestCase):
-    """Exercise VisionDataLoader class"""
+class TestApiGatewayDataLoader(TestCase):
+    """Exercise ApiGatewayDataLoader class"""
 
-    # Note - I don't understand why, but @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL) doesn't work when I apply
-    # it at the TestCase class level instead of each individual test case.
+    # Note - I don't understand why, but @override_settings(UNICEF_API_GATEWAY_URL=FAUX_UNICEF_API_GATEWAY_URL) doesn't
+    # work when I apply it at the TestCase class level instead of each individual test case.
 
     def _assertGetFundamentals(self, url, mock_requests, mock_get_response):
         """Assert common things about the call to loader.get()"""
@@ -33,22 +33,22 @@ class TestVisionDataLoader(TestCase):
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can create a loader without specifying a business_area_code"""
-        loader = VisionDataLoader("GetSomeStuff_JSON")
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON")
         assert loader.url == "{}/GetSomeStuff_JSON".format(loader.URL)
 
     def test_instantiation_with_business_area_code(self):
         """Ensure I can create a loader that specifies a business_area_code"""
         test_business_area_code = "ABC"
-        loader = VisionDataLoader("GetSomeStuff_JSON", businessarea=test_business_area_code)
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON", businessarea=test_business_area_code)
         assert loader.url == "{}/GetSomeStuff_JSON/?businessarea=ABC".format(loader.URL)
 
     def test_instantiation_url_construction(self):
         """Ensure loader URL is constructed correctly regardless of whether or not base URL ends with a slash"""
-        loader = VisionDataLoader("GetSomeStuff_JSON")
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON")
         assert loader.url == "{}/GetSomeStuff_JSON".format(loader.URL)
 
-    @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
-    @mock.patch("unicef_vision.loaders.requests", spec=["get"])
+    @override_settings(UNICEF_API_GATEWAY_URL=FAUX_UNICEF_API_GATEWAY_URL)
+    @mock.patch("unicef_api_gateway_sync.loaders.requests", spec=["get"])
     def test_get_success_with_response(self, mock_requests):
         """Test loader.get() when the response is 200 OK and data is returned"""
         mock_get_response = mock.Mock(spec=["status_code", "json"])
@@ -56,15 +56,15 @@ class TestVisionDataLoader(TestCase):
         mock_get_response.json = mock.Mock(return_value=[42])
         mock_requests.get = mock.Mock(return_value=mock_get_response)
 
-        loader = VisionDataLoader("GetSomeStuff_JSON")
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON")
         response = loader.get()
 
         self._assertGetFundamentals(loader.url, mock_requests, mock_get_response)
 
         assert response == [42]
 
-    @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
-    @mock.patch("unicef_vision.loaders.requests", spec=["get"])
+    @override_settings(UNICEF_API_GATEWAY_URL=FAUX_UNICEF_API_GATEWAY_URL)
+    @mock.patch("unicef_api_gateway_sync.loaders.requests", spec=["get"])
     def test_get_success_with_response_and_headers(self, mock_requests):
         """Test loader.get() when the response is 200 OK and data is returned"""
         mock_get_response = mock.Mock(spec=["status_code", "json"])
@@ -72,7 +72,7 @@ class TestVisionDataLoader(TestCase):
         mock_get_response.json = mock.Mock(return_value=[42])
         mock_requests.get = mock.Mock(return_value=mock_get_response)
 
-        loader = VisionDataLoader("GetSomeStuff_JSON", headers=(("Test", "Header"),))
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON", headers=(("Test", "Header"),))
 
         response = loader.get()
 
@@ -83,24 +83,24 @@ class TestVisionDataLoader(TestCase):
         assert mock_requests.get.call_args[1] == {"headers": headers, "timeout": 400}
         assert response == [42]
 
-    @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
-    @mock.patch("unicef_vision.loaders.requests", spec=["get"])
+    @override_settings(UNICEF_API_GATEWAY_URL=FAUX_UNICEF_API_GATEWAY_URL)
+    @mock.patch("unicef_api_gateway_sync.loaders.requests", spec=["get"])
     def test_get_success_no_response(self, mock_requests):
         """Test loader.get() when the response is 200 OK but no data is returned"""
         mock_get_response = mock.Mock(spec=["status_code", "json"])
         mock_get_response.status_code = 200
-        mock_get_response.json = mock.Mock(return_value=INSIGHT_NO_DATA_MESSAGE)
+        mock_get_response.json = mock.Mock(return_value=UNICEF_API_GATEWAY_NO_DATA_MESSAGE)
         mock_requests.get = mock.Mock(return_value=mock_get_response)
 
-        loader = VisionDataLoader("GetSomeStuff_JSON")
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON")
         response = loader.get()
 
         self._assertGetFundamentals(loader.url, mock_requests, mock_get_response)
 
         assert response == []
 
-    @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
-    @mock.patch("unicef_vision.loaders.requests", spec=["get"])
+    @override_settings(UNICEF_API_GATEWAY_URL=FAUX_UNICEF_API_GATEWAY_URL)
+    @mock.patch("unicef_api_gateway_sync.loaders.requests", spec=["get"])
     def test_get_failure(self, mock_requests):
         """Test loader.get() when the response is something other than 200"""
         # Note that in contrast to the other mock_get_response variables declared in this test case, this one
@@ -110,8 +110,8 @@ class TestVisionDataLoader(TestCase):
         mock_get_response.status_code = 401
         mock_requests.get = mock.Mock(return_value=mock_get_response)
 
-        loader = VisionDataLoader("GetSomeStuff_JSON")
-        with pytest.raises(VisionException) as context_manager:
+        loader = ApiGatewayDataLoader("GetSomeStuff_JSON")
+        with pytest.raises(ApiGatewayException) as context_manager:
             loader.get()
 
         # Assert that the status code is repeated in the message of the raised exception.
@@ -123,8 +123,8 @@ class TestVisionDataLoader(TestCase):
         assert mock_requests.get.call_args[1] == {"headers": base_headers, "timeout": 400}
 
     def test_detail(self):
-        a = VisionDataLoader("api", "123")
-        assert a.url == "{}/api/123".format(settings.INSIGHT_URL)
+        a = ApiGatewayDataLoader("api", "123")
+        assert a.url == "{}/api/123".format(settings.UNICEF_API_GATEWAY_URL)
 
 
 class TestFileDataLoader(TestCase):

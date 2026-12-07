@@ -9,15 +9,15 @@ from django.conf import settings
 import requests
 from requests.auth import HTTPDigestAuth
 
-from unicef_vision.settings import TIMEOUT
+from unicef_api_gateway_sync.settings import TIMEOUT
 
 logger = logging.getLogger(__name__)
 
 
-class VisionAPIClient:
-    """Client to Synchronize with Vision."""
+class ApiGatewayClient:
+    """Client to Synchronize with UNICEF API Gateway."""
 
-    def __init__(self, username=None, password=None, base_url=settings.INSIGHT_URL):
+    def __init__(self, username=None, password=None, base_url=settings.UNICEF_API_GATEWAY_URL):
         self.base_url = base_url
         if username and password:
             self.auth = HTTPDigestAuth(username, password)
@@ -58,7 +58,7 @@ class VisionAPIClient:
 
 def main():
     """Run command line interface."""
-    parser = argparse.ArgumentParser(description="INSIGHT API Python Client")
+    parser = argparse.ArgumentParser(description="UNICEF API Gateway Python Client")
 
     parser.add_argument(
         "-U",
@@ -76,7 +76,7 @@ def main():
     )
 
     args = parser.parse_args()
-    VisionAPIClient(username=args.username, password=args.password)
+    ApiGatewayClient(username=args.username, password=args.password)
 
 
 if __name__ == "__main__":  # pragma: no cover

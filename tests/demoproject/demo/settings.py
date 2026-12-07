@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "demo.sample",
-    "unicef_vision.vision",
+    "unicef_api_gateway_sync.log",
 ]
 
 MIDDLEWARE = [
@@ -93,6 +93,6 @@ STATIC_URL = "/static/"
 
 
 MEDIA_ROOT = "/tmp/"
-INSIGHT_URL = "https://api.example.com"
-INSIGHT_LOGGER_MODEL = "vision.VisionLog"
-INSIGHT_SUB_KEY = "insight_sub_key"
+UNICEF_API_GATEWAY_URL = "https://api.example.com"
+UNICEF_API_GATEWAY_LOGGER_MODEL = "log.ApiGatewayLog"
+UNICEF_API_GATEWAY_SUB_KEY = "insight_sub_key"

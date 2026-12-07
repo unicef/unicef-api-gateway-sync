@@ -1,6 +1,6 @@
 [run]
 branch = true
-source = unicef_vision
+source = unicef_api_gateway_sync
 
 [report]
 fail_under = 90

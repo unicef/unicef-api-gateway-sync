@@ -19,3 +19,4 @@ Pipfile.lock
 .mypy_cache/
 htmlcov/
 junit-*.xml
+src/unicef_api_gateway_sync/__init__.py

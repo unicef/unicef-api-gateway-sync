@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="VisionLog",
+            name="ApiGatewayLog",
             fields=[
                 (
                     "id",

@@ -5,7 +5,8 @@ requires = [
 ]
 
 [project]
-name = "unicef-vision"
+name = "unicef-api-gateway-sync"
+version = "0.8"
 description = ""
 readme = "README.rst"
 license = "Apache-2.0 OR MIT"
@@ -25,14 +26,11 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
 ]
-dynamic = [
-  "version",
-]
 dependencies = [
   "django",
   "requests",
 ]
-urls.Homepage = "https://github.com/unicef/unicef-vision"
+urls.Homepage = "https://github.com/unicef/unicef-api-gateway-sync"
 
 [dependency-groups]
 dev = [
@@ -50,10 +48,9 @@ dev = [
 [tool.hatch]
 build.targets.sdist.ignore-vcs = true
 build.targets.sdist.include = [
-  "src/unicef_vision/**/*.*",
+  "src/unicef_api_gateway_sync/**/*.*",
 ]
-build.targets.wheel.packages = [ "src/unicef_vision" ]
-version.path = "src/unicef_vision/__init__.py"
+build.targets.wheel.packages = [ "src/unicef_api_gateway_sync" ]
 
 [tool.uv]
 package = true
