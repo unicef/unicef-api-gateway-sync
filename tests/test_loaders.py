@@ -5,11 +5,13 @@ from django.conf import settings
 from django.test import override_settings, TestCase
 
 import mock
+import pytest
 
+from unicef_api_gateway_sync.client import ApiGatewayClient
 from unicef_api_gateway_sync.exceptions import ApiGatewayException
 from unicef_api_gateway_sync.loaders import FileDataLoader, UNICEF_API_GATEWAY_NO_DATA_MESSAGE, ApiGatewayDataLoader
-from unicef_api_gateway_sync.utils import base_headers
-import pytest
+
+base_headers = ApiGatewayClient.base_headers
 
 FAUX_UNICEF_API_GATEWAY_URL = "https://api.example.com/foo.svc/"
 

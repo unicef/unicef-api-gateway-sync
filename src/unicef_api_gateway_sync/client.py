@@ -13,55 +13,14 @@ from unicef_api_gateway_sync.settings import TIMEOUT
 
 logger = logging.getLogger(__name__)
 
-base_headers = {
-    "Content-Type": "application/json",
-    "Ocp-Apim-Subscription-Key": settings.UNICEF_API_GATEWAY_SUB_KEY,
-}
-
-
-def get_access_token():
-    client_id = getattr(settings, "UNICEF_API_GATEWAY_CLIENT_ID", None)
-    client_secret = getattr(settings, "UNICEF_API_GATEWAY_CLIENT_SECRET", None)
-    token_url = getattr(settings, "UNICEF_API_GATEWAY_TOKEN_URL", None)
-    if not all([client_id, client_secret, token_url]):
-        return None
-
-    try:
-        resp = requests.post(
-            token_url,
-            data={
-                "grant_type": "client_credentials",
-                "client_id": client_id,
-                "client_secret": client_secret,
-            },
-            timeout=TIMEOUT,
-        )
-        if resp.status_code != 200:
-            logger.warning("Failed to fetch UNICEF API Gateway token, status %s", resp.status_code)
-            return None
-        payload = resp.json()
-        token = payload.get("access_token") or payload.get("accessToken") or payload.get("token")
-        if not token:
-            logger.warning("UNICEF API Gateway token response did not contain an access token")
-            return None
-        return token
-    except Exception:
-        logger.warning("Failed to fetch UNICEF API Gateway token", exc_info=True)
-        return None
-
-
-def get_base_headers():
-    headers = base_headers.copy()
-    token = get_access_token()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    return headers
-
 
 class ApiGatewayClient:
     """Client to Synchronize with UNICEF API Gateway."""
 
-    base_headers = base_headers
+    base_headers = {
+        "Content-Type": "application/json",
+        "Ocp-Apim-Subscription-Key": settings.UNICEF_API_GATEWAY_SUB_KEY,
+    }
 
     def __init__(self, username=None, password=None, base_url=settings.UNICEF_API_GATEWAY_URL):
         self.base_url = base_url
@@ -70,11 +29,63 @@ class ApiGatewayClient:
 
     @staticmethod
     def get_access_token():
-        return get_access_token()
+        client_id = getattr(settings, "UNICEF_API_GATEWAY_CLIENT_ID", None)
+        client_secret = getattr(settings, "UNICEF_API_GATEWAY_CLIENT_SECRET", None)
+        token_url = getattr(settings, "UNICEF_API_GATEWAY_TOKEN_URL", None)
+        if not all([client_id, client_secret, token_url]):
+            return None
 
-    @staticmethod
-    def get_base_headers():
-        return get_base_headers()
+        try:
+            resp = requests.post(
+                token_url,
+                data={
+                    "grant_type": "client_credentials",
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                },
+                timeout=TIMEOUT,
+            )
+            if resp.status_code != 200:
+                logger.warning("Failed to fetch UNICEF API Gateway token, status %s", resp.status_code)
+                return None
+            payload = resp.json()
+            token = payload.get("access_token") or payload.get("accessToken") or payload.get("token")
+            if not token:
+                logger.warning("UNICEF API Gateway token response did not contain an access token")
+                return None
+            return token
+        except Exception:  # noqa: BLE001
+            logger.warning("Failed to fetch UNICEF API Gateway token", exc_info=True)
+            return None
+
+    @classmethod
+    def get_base_headers(cls):
+        headers = cls.base_headers.copy()
+        token = cls.get_access_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        return headers
+
+    @classmethod
+    def get_data(cls, endpoint, data=None):
+        separator = "" if settings.UNICEF_API_GATEWAY_URL.endswith("/") else "/"
+
+        if not data:
+            data = {}
+
+        url = f"{settings.UNICEF_API_GATEWAY_URL}{separator}{endpoint}".format(**data)
+
+        resp = requests.get(url, headers=cls.get_base_headers(), timeout=TIMEOUT)
+        if resp.status_code != 200:
+            return False, f"Loading data from UNICEF API Gateway Failed, status {resp.status_code}"
+        try:
+            result = resp.json()
+        except ValueError:
+            return (
+                False,
+                f"Loading data from UNICEF API Gateway Failed, no valid response returned for data: {data}",
+            )
+        return True, result
 
     def build_path(self, path=None):
         """Build the full path to the service.

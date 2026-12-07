@@ -6,7 +6,7 @@ from django.conf import settings
 
 import requests
 
-from unicef_api_gateway_sync.client import get_base_headers
+from unicef_api_gateway_sync.client import ApiGatewayClient
 from unicef_api_gateway_sync.exceptions import ApiGatewayException
 from unicef_api_gateway_sync.settings import TIMEOUT
 
@@ -35,7 +35,7 @@ class ApiGatewayDataLoader:
         logger.info(f"About to get data from {self.url}")
 
     def set_headers(self, headers):
-        self.headers = get_base_headers()
+        self.headers = ApiGatewayClient.get_base_headers()
         if headers:
             for header_name, header_value in headers:
                 self.headers[header_name] = header_value
