@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 
 class AbstractVisionLog(models.Model):
-    """Represents a sync log for Vision SAP"""
+    """Represents a sync log for Vision SAP."""
 
     handler_name = models.CharField(max_length=50, verbose_name=_("Handler Name"))
     business_area_code = models.CharField(max_length=10, verbose_name=_("Business Area Code"), null=True, blank=True)
@@ -14,8 +14,8 @@ class AbstractVisionLog(models.Model):
     exception_message = models.TextField(blank=True, default="", verbose_name=_("Exception Message"))
     date_processed = models.DateTimeField(auto_now=True, verbose_name=_("Date Processed"))
 
-    def __str__(self):
-        return "{0.business_area_code}: {0.date_processed}:{0.successful} {0.total_processed}".format(self)
-
     class Meta:
         abstract = True
+
+    def __str__(self):
+        return f"{self.business_area_code}: {self.date_processed}:{self.successful} {self.total_processed}"

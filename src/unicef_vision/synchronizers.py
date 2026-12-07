@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import logging
 import sys
 import types
@@ -39,26 +39,22 @@ class DataSynchronizer:
         pass
 
     def set_kwargs(self, **kwargs):
-        return {key: value for key, value in kwargs.items()}
+        return dict(kwargs.items())
 
     def __init__(self, detail=None, business_area_code=None, *args, **kwargs) -> None:
         self.detail = detail
         self.business_area_code = business_area_code
-        logger.info("Synchronizer is {} - {} {}".format(self.__class__.__name__, self.detail, self.business_area_code))
+        logger.info(f"Synchronizer is {self.__class__.__name__} - {self.detail} {self.business_area_code}")
         self.kwargs = self.set_kwargs(**kwargs)
 
     def _filter_records(self, records):
         def is_valid_record(record):
-            for key in self.REQUIRED_KEYS:
-                if key not in record:
-                    return False
-            return True
+            return all(key in record for key in self.REQUIRED_KEYS)
 
         return [rec for rec in records if is_valid_record(rec)]
 
     def preload(self):  # pragma: no cover
-        """hook to execute custom code before loading"""
-        pass
+        """Execute custom code before loading."""
 
     def logger_parameters(self):
         return {
@@ -67,24 +63,21 @@ class DataSynchronizer:
         }
 
     def sync(self):
-        """
-        Performs the database sync
-        :return:
-        """
+        """Perform the database sync."""
         self.log = get_vision_logger_domain_model()(**self.logger_parameters())
 
         data_getter = self.LOADER_CLASS(**self.kwargs)
 
         try:
             original_records = data_getter.get()
-            logger.info("{} records returned from get".format(len(original_records)))
+            logger.info(f"{len(original_records)} records returned from get")
 
             converted_records = self._convert_records(original_records)
             self.log.total_records = len(converted_records)
-            logger.info("{} records returned from conversion".format(len(converted_records)))
+            logger.info(f"{len(converted_records)} records returned from conversion")
 
             totals = self._save_records(converted_records)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.info("sync", exc_info=True)
             self.log.exception_message = force_str(e)
             traceback = sys.exc_info()[2]
@@ -117,14 +110,13 @@ class VisionDataSynchronizer(DataSynchronizer):
     def _convert_records(self, records):
         if isinstance(records, list):
             return records
-        elif records and "ROWSET" in records:
+        if records and "ROWSET" in records:
             records = records["ROWSET"]["ROW"]
             if isinstance(records, list):
                 return records
-            else:
-                return [
-                    records,
-                ]
+            return [
+                records,
+            ]
         return []
 
     def set_kwargs(self, **kwargs):
@@ -143,7 +135,7 @@ class FileDataSynchronizer(DataSynchronizer):
     LOADER_CLASS = FileDataLoader
 
     def __init__(self, business_area_code=None, *args, **kwargs):
-        filename = kwargs.get("filename", None)
+        filename = kwargs.get("filename")
         if not filename:
             raise VisionException("You need provide the path to the file")
         self.filename = filename
@@ -165,8 +157,8 @@ class MultiModelDataSynchronizer(VisionDataSynchronizer):
     def _get_field_value(self, field_name, field_json_code, json_item, model):
         if field_json_code in self.DATE_FIELDS:
             # parsing field as date
-            return datetime.datetime.strptime(json_item[field_json_code], INSIGHT_DATE_FORMAT).date()
-        elif field_name in self.MODEL_MAPPING.keys():
+            return dt.datetime.strptime(json_item[field_json_code], INSIGHT_DATE_FORMAT).date()
+        if field_name in self.MODEL_MAPPING:
             # this is related model, so we need to fetch somehow related object.
             related_model = self.MODEL_MAPPING[field_name]
 
@@ -180,6 +172,7 @@ class MultiModelDataSynchronizer(VisionDataSynchronizer):
                     zip(
                         self.MAPPING[field_name].values(),
                         self.MAPPING[field_name].keys(),
+                        strict=False,
                     )
                 )
                 result = related_model.objects.get(
@@ -205,41 +198,28 @@ class MultiModelDataSynchronizer(VisionDataSynchronizer):
     def _process_record(self, json_item):
         try:
             for model_name, model in self.MODEL_MAPPING.items():
-                mapped_item = dict(
-                    [
-                        (
-                            field_name,
-                            self._get_field_value(field_name, field_json_code, json_item, model),
-                        )
-                        for field_name, field_json_code in self.MAPPING[model_name].items()
-                    ]
-                )
-                kwargs = dict(
-                    [
-                        (field_name, value)
-                        for field_name, value in mapped_item.items()
-                        if model._meta.get_field(field_name).unique
-                    ]
-                )
+                mapped_item = {
+                    field_name: self._get_field_value(field_name, field_json_code, json_item, model)
+                    for field_name, field_json_code in self.MAPPING[model_name].items()
+                }
+                kwargs = {
+                    field_name: value
+                    for field_name, value in mapped_item.items()
+                    if model._meta.get_field(field_name).unique
+                }
 
                 if not kwargs:
                     for fields in model._meta.unique_together:
-                        if all(field in mapped_item.keys() for field in fields):
+                        if all(field in mapped_item for field in fields):
                             unique_fields = fields
                             break
 
                     kwargs = {field: mapped_item[field] for field in unique_fields}
 
-                defaults = dict(
-                    [
-                        (field_name, value)
-                        for field_name, value in mapped_item.items()
-                        if field_name not in kwargs.keys()
-                    ]
-                )
+                defaults = {field_name: value for field_name, value in mapped_item.items() if field_name not in kwargs}
                 defaults.update(self.DEFAULTS.get(model, {}))
                 model.objects.update_or_create(defaults=defaults, **kwargs)
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.warning("Exception processing record", exc_info=True)
 
     def _save_records(self, records):

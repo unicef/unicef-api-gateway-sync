@@ -9,6 +9,7 @@ import mock
 from unicef_vision.exceptions import VisionException
 from unicef_vision.loaders import FileDataLoader, INSIGHT_NO_DATA_MESSAGE, VisionDataLoader
 from unicef_vision.utils import base_headers
+import pytest
 
 FAUX_INSIGHT_URL = "https://api.example.com/foo.svc/"
 
@@ -22,29 +23,29 @@ class TestVisionDataLoader(TestCase):
     def _assertGetFundamentals(self, url, mock_requests, mock_get_response):
         """Assert common things about the call to loader.get()"""
         # Ensure requests.get() was called as expected
-        self.assertEqual(mock_requests.get.call_count, 1)
-        self.assertEqual(mock_requests.get.call_args[0], (url,))
-        self.assertEqual(mock_requests.get.call_args[1], {"headers": base_headers, "timeout": 400})
+        assert mock_requests.get.call_count == 1
+        assert mock_requests.get.call_args[0] == (url,)
+        assert mock_requests.get.call_args[1] == {"headers": base_headers, "timeout": 400}
         # Ensure response.json() was called as expected
-        self.assertEqual(mock_get_response.json.call_count, 1)
-        self.assertEqual(mock_get_response.json.call_args[0], tuple())
-        self.assertEqual(mock_get_response.json.call_args[1], {})
+        assert mock_get_response.json.call_count == 1
+        assert mock_get_response.json.call_args[0] == ()
+        assert mock_get_response.json.call_args[1] == {}
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can create a loader without specifying a business_area_code"""
         loader = VisionDataLoader("GetSomeStuff_JSON")
-        self.assertEqual(loader.url, "{}/GetSomeStuff_JSON".format(loader.URL))
+        assert loader.url == "{}/GetSomeStuff_JSON".format(loader.URL)
 
     def test_instantiation_with_business_area_code(self):
         """Ensure I can create a loader that specifies a business_area_code"""
         test_business_area_code = "ABC"
         loader = VisionDataLoader("GetSomeStuff_JSON", businessarea=test_business_area_code)
-        self.assertEqual(loader.url, "{}/GetSomeStuff_JSON/?businessarea=ABC".format(loader.URL))
+        assert loader.url == "{}/GetSomeStuff_JSON/?businessarea=ABC".format(loader.URL)
 
     def test_instantiation_url_construction(self):
         """Ensure loader URL is constructed correctly regardless of whether or not base URL ends with a slash"""
         loader = VisionDataLoader("GetSomeStuff_JSON")
-        self.assertEqual(loader.url, "{}/GetSomeStuff_JSON".format(loader.URL))
+        assert loader.url == "{}/GetSomeStuff_JSON".format(loader.URL)
 
     @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
     @mock.patch("unicef_vision.loaders.requests", spec=["get"])
@@ -60,7 +61,7 @@ class TestVisionDataLoader(TestCase):
 
         self._assertGetFundamentals(loader.url, mock_requests, mock_get_response)
 
-        self.assertEqual(response, [42])
+        assert response == [42]
 
     @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
     @mock.patch("unicef_vision.loaders.requests", spec=["get"])
@@ -75,12 +76,12 @@ class TestVisionDataLoader(TestCase):
 
         response = loader.get()
 
-        self.assertEqual(mock_requests.get.call_count, 1)
-        self.assertEqual(mock_requests.get.call_args[0], (loader.url,))
+        assert mock_requests.get.call_count == 1
+        assert mock_requests.get.call_args[0] == (loader.url,)
         headers = base_headers.copy()
         headers["Test"] = "Header"
-        self.assertEqual(mock_requests.get.call_args[1], {"headers": headers, "timeout": 400})
-        self.assertEqual(response, [42])
+        assert mock_requests.get.call_args[1] == {"headers": headers, "timeout": 400}
+        assert response == [42]
 
     @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
     @mock.patch("unicef_vision.loaders.requests", spec=["get"])
@@ -96,7 +97,7 @@ class TestVisionDataLoader(TestCase):
 
         self._assertGetFundamentals(loader.url, mock_requests, mock_get_response)
 
-        self.assertEqual(response, [])
+        assert response == []
 
     @override_settings(INSIGHT_URL=FAUX_INSIGHT_URL)
     @mock.patch("unicef_vision.loaders.requests", spec=["get"])
@@ -110,20 +111,20 @@ class TestVisionDataLoader(TestCase):
         mock_requests.get = mock.Mock(return_value=mock_get_response)
 
         loader = VisionDataLoader("GetSomeStuff_JSON")
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             loader.get()
 
         # Assert that the status code is repeated in the message of the raised exception.
-        self.assertIn("401", str(context_manager.exception))
+        assert "401" in str(context_manager.value)
 
         # Ensure get was called as normal.
-        self.assertEqual(mock_requests.get.call_count, 1)
-        self.assertEqual(mock_requests.get.call_args[0], (loader.url,))
-        self.assertEqual(mock_requests.get.call_args[1], {"headers": base_headers, "timeout": 400})
+        assert mock_requests.get.call_count == 1
+        assert mock_requests.get.call_args[0] == (loader.url,)
+        assert mock_requests.get.call_args[1] == {"headers": base_headers, "timeout": 400}
 
     def test_detail(self):
         a = VisionDataLoader("api", "123")
-        self.assertEqual(a.url, "{}/api/123".format(settings.INSIGHT_URL))
+        assert a.url == "{}/api/123".format(settings.INSIGHT_URL)
 
 
 class TestFileDataLoader(TestCase):
@@ -137,8 +138,8 @@ class TestFileDataLoader(TestCase):
 
     def test_init(self):
         fl = FileDataLoader(self.filename)
-        self.assertEqual(fl.filename, self.filename)
+        assert fl.filename == self.filename
 
     def test_get(self):
         fl = FileDataLoader(self.filename)
-        self.assertEqual(fl.get(), self.test_file_content)
+        assert fl.get() == self.test_file_content

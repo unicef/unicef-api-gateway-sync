@@ -9,6 +9,7 @@ import mock
 from unicef_vision.exceptions import VisionException
 from unicef_vision.synchronizers import FileDataSynchronizer, MultiModelDataSynchronizer, VisionDataSynchronizer
 from unicef_vision.vision.models import VisionLog
+import pytest
 
 FAUX_INSIGHT_URL = "https://api.example.com/foo.svc/"
 
@@ -33,10 +34,10 @@ class TestVisionDataSynchronizerInit(TestCase):
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can't create a synchronizer without specifying a business_area_code"""
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             self.synchronizer_class()
 
-        self.assertEqual("business_area_code is required", str(context_manager.exception))
+        assert str(context_manager.value) == "business_area_code is required"
 
     def test_instantiation_no_endpoint(self):
         """Ensure I can't create a synchronizer without specifying an endpoint"""
@@ -48,10 +49,10 @@ class TestVisionDataSynchronizerInit(TestCase):
 
         test_business_area_code = "ABC"
 
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             _MyBadSynchronizer(business_area_code=test_business_area_code)
 
-        self.assertEqual("You must set the ENDPOINT name", str(context_manager.exception))
+        assert str(context_manager.value) == "You must set the ENDPOINT name"
 
     @mock.patch("unicef_vision.synchronizers.logger.info")
     def test_instantiation_positive(self, mock_logger_info):
@@ -61,10 +62,10 @@ class TestVisionDataSynchronizerInit(TestCase):
         self.synchronizer_class(business_area_code=test_business_area_code)
 
         # Ensure msgs are logged
-        self.assertEqual(mock_logger_info.call_count, 1)
+        assert mock_logger_info.call_count == 1
         expected_msg = "Synchronizer is _MySynchronizer - None ABC"
-        self.assertEqual(mock_logger_info.call_args_list[0][0], (expected_msg,))
-        self.assertEqual(mock_logger_info.call_args_list[0][1], {})
+        assert mock_logger_info.call_args_list[0][0] == (expected_msg,)
+        assert mock_logger_info.call_args_list[0][1] == {}
 
 
 class TestVisionDataSynchronizerSync(TestCase):
@@ -83,29 +84,29 @@ class TestVisionDataSynchronizerSync(TestCase):
         """
         sync_logs = VisionLog.objects.all()
 
-        self.assertEqual(len(sync_logs), 1)
+        assert len(sync_logs) == 1
 
         sync_log = sync_logs[0]
 
-        self.assertEqual(sync_log.handler_name, "_MySynchronizer")
-        self.assertEqual(sync_log.total_records, total_records)
-        self.assertEqual(sync_log.total_processed, total_processed)
-        self.assertEqual(sync_log.successful, successful)
+        assert sync_log.handler_name == "_MySynchronizer"
+        assert sync_log.total_records == total_records
+        assert sync_log.total_processed == total_processed
+        assert sync_log.successful == successful
         if details:
-            self.assertEqual(sync_log.details, details)
+            assert sync_log.details == details
         else:
-            self.assertIn(sync_log.details, ("", None))
+            assert sync_log.details in ("", None)
         if exception_message:
-            self.assertEqual(sync_log.exception_message, exception_message)
+            assert sync_log.exception_message == exception_message
         else:
-            self.assertIn(sync_log.exception_message, ("", None))
+            assert sync_log.exception_message in ("", None)
         # date_processed is a datetime; there's no way to know the exact microsecond it should contain. As long as
         # it's within a few seconds of now, that's good enough.
         delta = django_now() - sync_log.date_processed
-        self.assertLess(delta.seconds, 5)
+        assert delta.seconds < 5
 
     def setUp(self):
-        self.assertEqual(VisionLog.objects.all().count(), 0)
+        assert VisionLog.objects.all().count() == 0
         self.test_business_area_code = "ABC"
         self.synchronizer_class = _MySynchronizer
 
@@ -145,37 +146,34 @@ class TestVisionDataSynchronizerSync(TestCase):
         # Setup is done, now call sync().
         synchronizer.sync()
 
-        self.assertEqual(MockLoaderClass.call_count, 1)
-        self.assertEqual(MockLoaderClass.call_args[0], tuple())
-        self.assertEqual(
-            MockLoaderClass.call_args[1],
-            {
-                "businessarea": self.test_business_area_code,
-                "endpoint": "GetSomeStuff_JSON",
-            },
-        )
+        assert MockLoaderClass.call_count == 1
+        assert MockLoaderClass.call_args[0] == ()
+        assert MockLoaderClass.call_args[1] == {
+            "businessarea": self.test_business_area_code,
+            "endpoint": "GetSomeStuff_JSON",
+        }
 
-        self.assertEqual(mock_loader.get.call_count, 1)
-        self.assertEqual(mock_loader.get.call_args[0], tuple())
-        self.assertEqual(mock_loader.get.call_args[1], {})
+        assert mock_loader.get.call_count == 1
+        assert mock_loader.get.call_args[0] == ()
+        assert mock_loader.get.call_args[1] == {}
 
-        self.assertEqual(mock_convert_records.call_count, 1)
-        self.assertEqual(mock_convert_records.call_args[0], (vision_records,))
-        self.assertEqual(mock_convert_records.call_args[1], {})
+        assert mock_convert_records.call_count == 1
+        assert mock_convert_records.call_args[0] == (vision_records,)
+        assert mock_convert_records.call_args[1] == {}
 
-        self.assertEqual(mock_save_records.call_count, 1)
-        self.assertEqual(mock_save_records.call_args[0], (converted_records,))
-        self.assertEqual(mock_save_records.call_args[1], {})
+        assert mock_save_records.call_count == 1
+        assert mock_save_records.call_args[0] == (converted_records,)
+        assert mock_save_records.call_args[1] == {}
 
         # The first two calls to logger.info()  are part of the instantiation of VisionDataLoader so I don't need to
         # test them here.
-        self.assertEqual(mock_logger_info.call_count, 3)
+        assert mock_logger_info.call_count == 3
         expected_msg = "{} records returned from get".format(len(vision_records))
-        self.assertEqual(mock_logger_info.call_args_list[1][0], (expected_msg,))
-        self.assertEqual(mock_logger_info.call_args_list[1][1], {})
+        assert mock_logger_info.call_args_list[1][0] == (expected_msg,)
+        assert mock_logger_info.call_args_list[1][1] == {}
         expected_msg = "{} records returned from conversion".format(len(converted_records))
-        self.assertEqual(mock_logger_info.call_args_list[2][0], (expected_msg,))
-        self.assertEqual(mock_logger_info.call_args_list[2][1], {})
+        assert mock_logger_info.call_args_list[2][0] == (expected_msg,)
+        assert mock_logger_info.call_args_list[2][1] == {}
 
         self._assertVisionLogFundamentals(len(converted_records), 99)
 
@@ -253,17 +251,14 @@ class TestVisionDataSynchronizerSync(TestCase):
         # Setup is done, now call sync().
         synchronizer.sync()
 
-        self.assertEqual(MockLoaderClass.call_count, 1)
-        self.assertEqual(MockLoaderClass.call_args[0], tuple())
-        self.assertEqual(
-            MockLoaderClass.call_args[1],
-            {
-                "businessarea": self.test_business_area_code,
-                "endpoint": "GetSomeStuff_JSON",
-                "FROBNICATE": True,
-                "POTRZEBIE": 2.2,
-            },
-        )
+        assert MockLoaderClass.call_count == 1
+        assert MockLoaderClass.call_args[0] == ()
+        assert MockLoaderClass.call_args[1] == {
+            "businessarea": self.test_business_area_code,
+            "endpoint": "GetSomeStuff_JSON",
+            "FROBNICATE": True,
+            "POTRZEBIE": 2.2,
+        }
 
     @mock.patch("unicef_vision.synchronizers.logger.info")
     def test_sync_exception_handling(self, mock_logger_info):
@@ -287,18 +282,18 @@ class TestVisionDataSynchronizerSync(TestCase):
         synchronizer._save_records = mock_save_records
 
         # Setup is done, now call sync().
-        with self.assertRaises(VisionException):
+        with pytest.raises(VisionException):
             synchronizer.sync()
 
-        self.assertEqual(mock_convert_records.call_count, 0)
-        self.assertEqual(mock_save_records.call_count, 0)
+        assert mock_convert_records.call_count == 0
+        assert mock_save_records.call_count == 0
 
         # The first two calls to logger.info()  are part of the instantiation of VisionDataLoader so I don't need to
         # test them here.
-        self.assertEqual(mock_logger_info.call_count, 2)
+        assert mock_logger_info.call_count == 2
         expected_msg = "sync"
-        self.assertEqual(mock_logger_info.call_args_list[1][0], (expected_msg,))
-        self.assertEqual(mock_logger_info.call_args_list[1][1], {"exc_info": True})
+        assert mock_logger_info.call_args_list[1][0] == (expected_msg,)
+        assert mock_logger_info.call_args_list[1][1] == {"exc_info": True}
 
         self._assertVisionLogFundamentals(0, 0, exception_message="Wrong!", successful=False)
 
@@ -315,19 +310,19 @@ class TestFileDataSynchronizer(TestCase):
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can't create a synchronizer without specifying a business_area_code"""
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             self.synchronizer_class()
 
-        self.assertEqual("You need provide the path to the file", str(context_manager.exception))
+        assert str(context_manager.value) == "You need provide the path to the file"
 
     def test_instantiation_no_filename(self):
         """Ensure I can't create a synchronizer without specifying a filename"""
         test_business_area_code = "ABC"
 
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             self.synchronizer_class(business_area_code=test_business_area_code, filename=None)
 
-        self.assertEqual("You need provide the path to the file", str(context_manager.exception))
+        assert str(context_manager.value) == "You need provide the path to the file"
 
     @mock.patch("unicef_vision.synchronizers.logger.info")
     def test_instantiation_positive(self, mock_logger_info):
@@ -338,10 +333,10 @@ class TestFileDataSynchronizer(TestCase):
         self.synchronizer_class(business_area_code=test_business_area_code, filename=test_filename)
 
         # Ensure msgs are logged
-        self.assertEqual(mock_logger_info.call_count, 1)
+        assert mock_logger_info.call_count == 1
         expected_msg = "Synchronizer is FileDataSynchronizer - ABC None"
-        self.assertEqual(mock_logger_info.call_args_list[0][0], (expected_msg,))
-        self.assertEqual(mock_logger_info.call_args_list[0][1], {})
+        assert mock_logger_info.call_args_list[0][0] == (expected_msg,)
+        assert mock_logger_info.call_args_list[0][1] == {}
 
 
 class TestMultiModelDataSynchronizer(TestCase):
@@ -354,12 +349,9 @@ class TestMultiModelDataSynchronizer(TestCase):
 
     def test_convert_records(self):
         list_records = [1, 2, 3]
-        self.assertEqual(list_records, VisionDataSynchronizer._convert_records(self, list_records))
+        assert list_records == VisionDataSynchronizer._convert_records(self, list_records)
         list_records_str = {"ROWSET": {"ROW": [1, 2, 3]}}
-        self.assertEqual(
-            list_records,
-            VisionDataSynchronizer._convert_records(self, list_records_str),
-        )
+        assert list_records == VisionDataSynchronizer._convert_records(self, list_records_str)
         self.assertListEqual([], VisionDataSynchronizer._convert_records(self, "abcde"))
 
     def _setup_sync(self):
@@ -381,7 +373,7 @@ class TestMultiModelDataSynchronizer(TestCase):
         self.synchronizer_class.DATE_FIELDS = ["date"]
         self.synchronizer_class.FIELD_HANDLERS = {
             "partner": {
-                "blocked": lambda x: True if x else False,
+                "blocked": bool,
             }
         }
         self.synchronizer_class.MODEL_MAPPING = OrderedDict((("partner", mock.Mock()),))
@@ -447,9 +439,9 @@ class TestMultiModelDataSynchronizer(TestCase):
         m._meta.fields = {}
         m._meta.get_field = get_m_field
 
-        for value in self.synchronizer_class.MAPPING["partner"].keys():
+        for value in self.synchronizer_class.MAPPING["partner"]:
             mval = mock.Mock(spec=[value], value=value)
-            setattr(mval, "unique", False)
+            mval.unique = False
             m._meta.fields[value] = mval
 
         self.synchronizer_class.m = m
@@ -478,16 +470,16 @@ class TestMultiModelDataSynchronizer(TestCase):
     def _assertResultFundamentals(self, records, processed, filtered):
         """Assert some of the expected values of the result of the save_records call"""
         # Usually the nr. of the importable filtered records should be the same as the nr. of imported records
-        self.assertEqual(len(records), 3)
-        self.assertEqual(processed, 2)
-        self.assertEqual(len(filtered), 2)
+        assert len(records) == 3
+        assert processed == 2
+        assert len(filtered) == 2
 
     def test_instantiation_no_business_area_code(self):
         """Ensure I can't create a synchronizer without specifying a business_area_code"""
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             self.synchronizer_class()
 
-        self.assertEqual("business_area_code is required", str(context_manager.exception))
+        assert str(context_manager.value) == "business_area_code is required"
 
     def test_instantiation_object_number_no_endpoint(self):
         test_business_area_code = "ABC"
@@ -498,13 +490,13 @@ class TestMultiModelDataSynchronizer(TestCase):
 
             ENDPOINT = None
 
-        with self.assertRaises(VisionException) as context_manager:
+        with pytest.raises(VisionException) as context_manager:
             _MyBadSynchronizer(
                 business_area_code=test_business_area_code,
                 object_number=test_object_number,
             )
 
-        self.assertEqual("You must set the ENDPOINT name", str(context_manager.exception))
+        assert str(context_manager.value) == "You must set the ENDPOINT name"
 
     @mock.patch("unicef_vision.synchronizers.logger.info")
     def test_instantiation_positive_with_object_number(self, mock_logger_info):
@@ -515,7 +507,7 @@ class TestMultiModelDataSynchronizer(TestCase):
         self.synchronizer_class(business_area_code=test_business_area_code, object_number=test_object_number)
 
         # Ensure correct initialisation by checking logs
-        self.assertEqual(mock_logger_info.call_count, 1)
+        assert mock_logger_info.call_count == 1
 
     def test_save_records_mapping_v1(self):
         self._setup_sync_mapping_v1()
@@ -527,7 +519,7 @@ class TestMultiModelDataSynchronizer(TestCase):
         self._assertResultFundamentals(test_records, processed, filtered)
 
         no_records_processed = syncronizer._save_records([])
-        self.assertEqual(no_records_processed, 0)
+        assert no_records_processed == 0
 
         """
         # `_save_records` buries exceptions.. not sure how is this doable
@@ -548,7 +540,7 @@ class TestMultiModelDataSynchronizer(TestCase):
         self._assertResultFundamentals(test_records, processed, filtered)
 
         no_records_processed = syncronizer._save_records([])
-        self.assertEqual(no_records_processed, 0)
+        assert no_records_processed == 0
 
     def test_save_records_mapping_v3(self):
         """test with MODEL_MAPPING as a hard-coded set"""
@@ -561,7 +553,7 @@ class TestMultiModelDataSynchronizer(TestCase):
         self._assertResultFundamentals(test_records, processed, filtered)
 
         no_records_processed = syncronizer._save_records([])
-        self.assertEqual(no_records_processed, 0)
+        assert no_records_processed == 0
 
     def test_save_records_mapping_v4(self):
         """test with MODEL_MAPPING as a Mock with filled model `unique`, `unique_together` and field `defaults`"""
@@ -584,9 +576,9 @@ class TestMultiModelDataSynchronizer(TestCase):
         # add back 'desc' to the mapping to test when it's missing and it's also NOT_PROVIDED
         self.synchronizer_class.MAPPING["partner"]["desc"] = "desc"
         syncronizer.m._meta.fields["desc"] = mock.Mock(spec=["desc"], value="desc")
-        setattr(syncronizer.m._meta.fields["desc"], "default", NOT_PROVIDED)
+        syncronizer.m._meta.fields["desc"].default = NOT_PROVIDED
         processed = syncronizer._save_records(test_records)
         self._assertResultFundamentals(test_records, processed, filtered)
 
         no_records_processed = syncronizer._save_records([])
-        self.assertEqual(no_records_processed, 0)
+        assert no_records_processed == 0

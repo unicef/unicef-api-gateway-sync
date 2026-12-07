@@ -48,15 +48,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "details",
-                    models.CharField(
-                        blank=True, default="", max_length=2048, verbose_name="Details"
-                    ),
+                    models.CharField(blank=True, default="", max_length=2048, verbose_name="Details"),
                 ),
                 (
                     "exception_message",
-                    models.TextField(
-                        blank=True, default="", verbose_name="Exception Message"
-                    ),
+                    models.TextField(blank=True, default="", verbose_name="Exception Message"),
                 ),
                 (
                     "date_processed",
