@@ -18,6 +18,7 @@ class ApiGatewayClient:
     """Client to Synchronize with UNICEF API Gateway."""
 
     base_headers = {
+        "Accept": "application/json",
         "Content-Type": "application/json",
         "Ocp-Apim-Subscription-Key": settings.UNICEF_API_GATEWAY_SUB_KEY,
     }
