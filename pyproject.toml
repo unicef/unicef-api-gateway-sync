@@ -7,7 +7,6 @@ requires = [
 
 [project]
 name = "unicef-api-gateway-sync"
-dynamic = ["version"]
 description = ""
 readme = "README.rst"
 license = "Apache-2.0 OR MIT"
@@ -27,6 +26,7 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
 ]
+dynamic = [ "version" ]
 dependencies = [
   "django",
   "requests",
@@ -52,9 +52,7 @@ build.targets.sdist.include = [
   "src/unicef_api_gateway_sync/**/*.*",
 ]
 build.targets.wheel.packages = [ "src/unicef_api_gateway_sync" ]
-
-[tool.hatch.version]
-source = "vcs"
+version.source = "vcs"
 
 [tool.uv]
 package = true
