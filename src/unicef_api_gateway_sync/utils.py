@@ -3,12 +3,12 @@ from django.conf import settings
 
 import requests
 
+from unicef_api_gateway_sync.client import (  # noqa: F401
+    base_headers,
+    get_access_token,
+    get_base_headers,
+)
 from unicef_api_gateway_sync.settings import TIMEOUT
-
-base_headers = {
-    "Content-Type": "application/json",
-    "Ocp-Apim-Subscription-Key": settings.UNICEF_API_GATEWAY_SUB_KEY,
-}
 
 
 def get_api_gateway_logger_domain_model():
@@ -24,7 +24,7 @@ def get_data_from_insight(endpoint, data=None):
 
     url = f"{settings.UNICEF_API_GATEWAY_URL}{separator}{endpoint}".format(**data)
 
-    resp = requests.get(url, headers=base_headers, timeout=TIMEOUT)
+    resp = requests.get(url, headers=get_base_headers(), timeout=TIMEOUT)
     if resp.status_code != 200:
         return False, f"Loading data from UNICEF API Gateway Failed, status {resp.status_code}"
     try:

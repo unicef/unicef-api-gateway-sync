@@ -1,3 +1,9 @@
+Release 1.1
+----------------
+* added UNICEF_API_GATEWAY_CLIENT_ID/CLIENT_SECRET/TOKEN_URL settings and bearer token fetch for API Gateway requests
+* moved token/header helpers into ApiGatewayClient (utils re-exports kept for compatibility); token fetch errors are ignored
+
+
 Release 1.0
 ----------------
 * renamed distribution from unicef-vision to unicef-api-gateway-sync (breaking change)
