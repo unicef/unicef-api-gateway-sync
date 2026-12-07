@@ -2,8 +2,8 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
-class AbstractVisionLog(models.Model):
-    """Represents a sync log for Vision SAP."""
+class AbstractApiGatewayLog(models.Model):
+    """Represents a sync log for UNICEF API Gateway."""
 
     handler_name = models.CharField(max_length=50, verbose_name=_("Handler Name"))
     business_area_code = models.CharField(max_length=10, verbose_name=_("Business Area Code"), null=True, blank=True)

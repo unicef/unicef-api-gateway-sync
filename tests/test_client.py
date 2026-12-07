@@ -4,21 +4,21 @@ from django.test import SimpleTestCase
 
 import responses
 
-from unicef_vision import client
-from unicef_vision.client import main
+from unicef_api_gateway_sync import client
+from unicef_api_gateway_sync.client import main
 
 
-class TestVisionClient(SimpleTestCase):
+class TestApiGatewayClient(SimpleTestCase):
     def setUp(self):
-        self.client = client.VisionAPIClient()
+        self.client = client.ApiGatewayClient()
 
     def test_init(self):
-        c = client.VisionAPIClient()
+        c = client.ApiGatewayClient()
         assert c.base_url
 
     def test_init_auth(self):
         """Check that auth attribute if username and password provided"""
-        c = client.VisionAPIClient(username="test", password="123")
+        c = client.ApiGatewayClient(username="test", password="123")
         assert c.base_url
         assert isinstance(c.auth, client.HTTPDigestAuth)
 
@@ -33,7 +33,7 @@ class TestVisionClient(SimpleTestCase):
 
     @responses.activate
     def test_make_request(self):
-        c = client.VisionAPIClient(username="test", password="123")
+        c = client.ApiGatewayClient(username="test", password="123")
         path = ""
         responses.add(
             responses.GET,
@@ -45,7 +45,7 @@ class TestVisionClient(SimpleTestCase):
 
     @responses.activate
     def test_call_command(self):
-        c = client.VisionAPIClient(username="test", password="123")
+        c = client.ApiGatewayClient(username="test", password="123")
         command_type = ""
         responses.add(
             responses.POST,

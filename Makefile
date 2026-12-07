@@ -19,9 +19,9 @@ help:
 
 .init-db:
 	# initializing '${DBENGINE}' database '${DBNAME}'
-	psql -c 'DROP DATABASE IF EXISTS test_unicef_vision;' -U postgres -h 127.0.0.1
-	psql -c 'DROP DATABASE IF EXISTS unicef_vision;' -U postgres -h 127.0.0.1
-	psql -c 'CREATE DATABASE unicef_vision;' -U postgres -h 127.0.0.1
+	psql -c 'DROP DATABASE IF EXISTS test_unicef_api_gateway_sync;' -U postgres -h 127.0.0.1
+	psql -c 'DROP DATABASE IF EXISTS unicef_api_gateway_sync;' -U postgres -h 127.0.0.1
+	psql -c 'CREATE DATABASE unicef_api_gateway_sync;' -U postgres -h 127.0.0.1
 
 
 develop: .init-db
@@ -31,7 +31,7 @@ develop: .init-db
 
 clean:
 	# cleaning
-	@rm -rf ${BUILDDIR} .pytest_cache src/unicef_vision.egg-info dist *.xml .cache *.egg-info .coverage .pytest MEDIA_ROOT MANIFEST .cache *.egg build STATIC
+	@rm -rf ${BUILDDIR} .pytest_cache src/unicef_api_gateway_sync.egg-info dist *.xml .cache *.egg-info .coverage .pytest MEDIA_ROOT MANIFEST .cache *.egg build STATIC
 	@find . -name __pycache__  -prune | xargs rm -rf
 	@find . -name "*.py?" -o -name "*.orig" -o -name "*.min.min.js" -o -name "*.min.min.css" -prune | xargs rm -rf
 	@rm -f coverage.xml flake.out pep8.out pytest.xml
@@ -50,7 +50,7 @@ lint:
 
 test:
 	pytest tests/ src/ \
-            --cov=unicef_vision \
+            --cov=unicef_api_gateway_sync \
             --cov-config=tests/.coveragerc \
             --cov-report=html \
             --cov-report=term

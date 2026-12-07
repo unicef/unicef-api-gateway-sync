@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: release
-      url: https://pypi.org/project/unicef-vision/${{ github.ref_name }}
+      url: https://pypi.org/project/unicef-api-gateway-sync/${{ github.ref_name }}
     permissions:
       id-token: write
     steps:

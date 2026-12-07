@@ -1,3 +1,10 @@
+Release 0.8
+----------------
+* renamed distribution from unicef-vision to unicef-api-gateway-sync (breaking change)
+* renamed Python package from unicef_vision to unicef_api_gateway_sync
+* renamed Django app from unicef_vision.vision to unicef_api_gateway_sync.log
+
+
 Release 0.7
 ----------------
 * added support to python 3.11, 3.12

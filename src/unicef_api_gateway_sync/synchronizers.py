@@ -8,10 +8,10 @@ from collections import OrderedDict
 from django.db.models import NOT_PROVIDED
 from django.utils.encoding import force_str
 
-from unicef_vision.exceptions import VisionException
-from unicef_vision.loaders import FileDataLoader, VisionDataLoader
-from unicef_vision.settings import INSIGHT_DATE_FORMAT
-from unicef_vision.utils import get_vision_logger_domain_model
+from unicef_api_gateway_sync.exceptions import ApiGatewayException
+from unicef_api_gateway_sync.loaders import FileDataLoader, ApiGatewayDataLoader
+from unicef_api_gateway_sync.settings import UNICEF_API_GATEWAY_DATE_FORMAT
+from unicef_api_gateway_sync.utils import get_api_gateway_logger_domain_model
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class DataSynchronizer:
 
     def sync(self):
         """Perform the database sync."""
-        self.log = get_vision_logger_domain_model()(**self.logger_parameters())
+        self.log = get_api_gateway_logger_domain_model()(**self.logger_parameters())
 
         data_getter = self.LOADER_CLASS(**self.kwargs)
 
@@ -81,7 +81,7 @@ class DataSynchronizer:
             logger.info("sync", exc_info=True)
             self.log.exception_message = force_str(e)
             traceback = sys.exc_info()[2]
-            raise VisionException(force_str(e)).with_traceback(traceback)
+            raise ApiGatewayException(force_str(e)).with_traceback(traceback)
         else:
             if isinstance(totals, dict):
                 self.log.total_processed = totals.get("processed", 0)
@@ -94,17 +94,17 @@ class DataSynchronizer:
             self.log.save()
 
 
-class VisionDataSynchronizer(DataSynchronizer):
+class ApiGatewayDataSynchronizer(DataSynchronizer):
     __metaclass__ = ABCMeta
 
     ENDPOINT = None
-    LOADER_CLASS = VisionDataLoader
+    LOADER_CLASS = ApiGatewayDataLoader
 
     def __init__(self, detail=None, business_area_code=None, *args, **kwargs) -> None:
         if business_area_code is None and not self.GLOBAL_CALL:
-            raise VisionException("business_area_code is required")
+            raise ApiGatewayException("business_area_code is required")
         if self.ENDPOINT is None:
-            raise VisionException("You must set the ENDPOINT name")
+            raise ApiGatewayException("You must set the ENDPOINT name")
         super().__init__(detail, business_area_code, *args, **kwargs)
 
     def _convert_records(self, records):
@@ -137,7 +137,7 @@ class FileDataSynchronizer(DataSynchronizer):
     def __init__(self, business_area_code=None, *args, **kwargs):
         filename = kwargs.get("filename")
         if not filename:
-            raise VisionException("You need provide the path to the file")
+            raise ApiGatewayException("You need provide the path to the file")
         self.filename = filename
         super().__init__(business_area_code, *args, **kwargs)
 
@@ -147,7 +147,7 @@ class FileDataSynchronizer(DataSynchronizer):
         return kwargs
 
 
-class MultiModelDataSynchronizer(VisionDataSynchronizer):
+class MultiModelDataSynchronizer(ApiGatewayDataSynchronizer):
     MODEL_MAPPING = {}
     MAPPING = OrderedDict()
     DATE_FIELDS = []
@@ -157,7 +157,7 @@ class MultiModelDataSynchronizer(VisionDataSynchronizer):
     def _get_field_value(self, field_name, field_json_code, json_item, model):
         if field_json_code in self.DATE_FIELDS:
             # parsing field as date
-            return dt.datetime.strptime(json_item[field_json_code], INSIGHT_DATE_FORMAT).date()
+            return dt.datetime.strptime(json_item[field_json_code], UNICEF_API_GATEWAY_DATE_FORMAT).date()
         if field_name in self.MODEL_MAPPING:
             # this is related model, so we need to fetch somehow related object.
             related_model = self.MODEL_MAPPING[field_name]
